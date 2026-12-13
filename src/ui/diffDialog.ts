@@ -40,6 +40,8 @@ export async function showDiffDialog(options: DiffDialogOptions): Promise<DiffTa
 
   // 何と何を比較し、どこに結果が出るかを、ペインの並びで示す
   const preview = h('div', { class: 'diff-preview', attrs: { 'aria-hidden': 'true' } });
+  // 比較の向き（基準の比較元 → 現在値の比較先）。読み上げは summary が担う
+  const direction = h('div', { class: 'diff-direction', attrs: { 'aria-hidden': 'true' } });
   const summary = h('p', { class: 'diff-summary-note', attrs: { role: 'status' } });
   const notes = h('div', { class: 'diff-notes' });
   const errorId = `diff-error-${createId()}`;
@@ -68,7 +70,8 @@ export async function showDiffDialog(options: DiffDialogOptions): Promise<DiffTa
         return h('div', { class: `diff-preview-pane${role ? ` role-${role.key}` : ''}` }, [
           h('span', { class: 'diff-preview-no', text: `ペイン ${i + 1}` }),
           h('span', { class: 'diff-preview-name', text: role?.key === 'result' ? '差分結果' : (name ?? '（空）') }),
-          h('span', { class: 'diff-preview-role', text: role?.badge ?? '' }),
+          // 比較に使わないペインは「対象外」とし、タブのない「（空）」と区別する
+          h('span', { class: 'diff-preview-role', text: role?.badge ?? '対象外' }),
         ]);
       }),
     );
@@ -78,6 +81,20 @@ export async function showDiffDialog(options: DiffDialogOptions): Promise<DiffTa
       distinct && nameOf(t.a) && nameOf(t.b)
         ? `ペイン ${t.a + 1} の「${nameOf(t.a)}」（変更前）と、ペイン ${t.b + 1} の「${nameOf(t.b)}」（変更後）を比較し、結果をペイン ${t.result + 1} に表示します。`
         : '比較元・比較先・結果表示に、それぞれ別のペインを選び、比較元・比較先にはタブを表示しているペインを選んでください。';
+    const valid = distinct && !!nameOf(t.a) && !!nameOf(t.b) && !message;
+    direction.hidden = !valid;
+    if (valid) {
+      const side = (label: string, i: number, cls: string) =>
+        h('span', { class: `diff-direction-side ${cls}` }, [
+          h('span', { class: 'diff-direction-role', text: label }),
+          h('span', { class: 'diff-direction-value', text: `ペイン ${i + 1} — ${nameOf(i)}` }),
+        ]);
+      direction.replaceChildren(
+        side('比較元（変更前）', t.a, 'is-base'),
+        h('span', { class: 'diff-arrow', text: '→' }),
+        side('比較先（変更後）', t.b, 'is-current'),
+      );
+    }
     const lines: string[] = [];
     if (options.expandedFrom !== null && !options.changing) {
       lines.push(`ペイン数を ${paneNames.length} に拡張して比較します。比較を終了すると、元の配置（${options.expandedFrom} ペイン）に戻ります。`);
@@ -104,7 +121,7 @@ export async function showDiffDialog(options: DiffDialogOptions): Promise<DiffTa
     } },
   });
   const body = h('div', { class: 'diff-dialog-fields' }, [
-    preview, selects[0].field, selects[1].field, swap, selects[2].field, error, summary, notes,
+    preview, direction, selects[0].field, selects[1].field, swap, selects[2].field, error, summary, notes,
   ]);
   const result = await showDialog<'ok' | null>({
     title: options.changing ? '差分比較の対象を変更' : '差分比較',

@@ -25,7 +25,16 @@ export interface DiffBarInfo {
 /** 差分比較中だけ表示する、編集領域の上の細い操作バー */
 export class DiffBar {
   readonly el: HTMLElement;
-  private readonly names = h('span', { class: 'diff-names' });
+  /** 比較の向き（比較元 → 比較先）。基準は比較元、現在値は比較先 */
+  private readonly aValue = h('span', { class: 'diff-name diff-name-a' });
+  private readonly bValue = h('span', { class: 'diff-name diff-name-b' });
+  private readonly names = h('span', { class: 'diff-names' }, [
+    h('span', { class: 'diff-role', text: '比較元' }),
+    this.aValue,
+    h('span', { class: 'diff-arrow', text: '→', attrs: { 'aria-hidden': 'true' } }),
+    h('span', { class: 'diff-role', text: '比較先' }),
+    this.bValue,
+  ]);
   private readonly summary = h('span', { class: 'diff-summary', attrs: { role: 'status', 'aria-live': 'polite' } });
   private readonly position = h('span', { class: 'diff-position' });
   private readonly prev: HTMLButtonElement;
@@ -58,12 +67,14 @@ export class DiffBar {
   update(info: DiffBarInfo | null): void {
     this.el.hidden = !info;
     if (!info) return;
-    this.names.textContent = `${info.aName}  ⇄  ${info.bName}`;
+    this.aValue.textContent = info.aName;
+    this.bValue.textContent = info.bName;
     this.names.title = `比較元（変更前）: ${info.aName}\n比較先（変更後）: ${info.bName}\n結果: ${info.resultName}`;
     this.summary.textContent =
       info.total === 0
         ? '差分はありません（内容が同じです）'
         : `差分 ${info.total} 件（追加 ${info.added}・削除 ${info.deleted}・変更 ${info.changed}）${info.precise ? '' : ' ※大きな差分のため簡易比較'}`;
+    this.summary.classList.toggle('is-same', info.total === 0);
     this.position.textContent = info.total > 0 && info.current >= 0 ? `${info.current + 1} / ${info.total}` : '';
     this.prev.disabled = this.next.disabled = info.total === 0;
   }
