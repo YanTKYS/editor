@@ -786,7 +786,8 @@ select {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  /* 項目の境目は 16px、比較元と比較先の対は 8px（.diff-names 内） */
+  gap: 4px 16px;
   min-height: 28px;
   padding: 2px 8px;
   background: var(--panel-bg);
@@ -805,14 +806,45 @@ select {
 
 .diff-names {
   min-width: 0;
-  max-width: 40ch;
+  max-width: 60ch;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* 比較の向き: 基準（比較元）→ 現在値（比較先）。現在値だけを太字にする */
+.diff-role {
+  flex: none;
+  color: var(--fg-muted);
+  font-size: 11px;
+}
+
+.diff-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.diff-name-b {
+  font-weight: 600;
+}
+
+.diff-arrow {
+  flex: none;
+  margin: 0 4px;
+  color: var(--brand-fg);
+  font-weight: 600;
 }
 
 .diff-summary {
   color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 差分なし（内容が同じ）は、件数表示と見分けられるよう通常の文字色にする（文言でも区別している） */
+.diff-summary.is-same {
+  color: var(--fg);
 }
 
 .diff-position {
@@ -848,11 +880,30 @@ select {
 .pane-diff-badge {
   flex: none;
   padding: 0 6px;
+  border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--accent);
   color: var(--accent-fg);
   font-size: 11px;
-  line-height: 15px;
+  line-height: 13px;
+}
+
+/* 比較元は基準なので枠だけ、比較先（現在値）は塗りと太字、差分結果は破線の枠（ダイアログのプレビューと同じ対応） */
+.pane[data-diff='a'] .pane-diff-badge {
+  border-color: var(--brand-fg);
+  background: transparent;
+  color: var(--brand-fg);
+}
+
+.pane[data-diff='b'] .pane-diff-badge {
+  font-weight: 600;
+}
+
+.pane[data-diff='result'] .pane-diff-badge {
+  border-style: dashed;
+  border-color: var(--brand-fg);
+  background: transparent;
+  color: var(--brand-fg);
 }
 
 /* 行の背景（左の帯と半透明の色で、色の違いが分かりにくい場合も区別できるようにする） */
@@ -986,7 +1037,57 @@ select {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.diff-preview-pane.role-b .diff-preview-name,
+.diff-preview-pane.role-result .diff-preview-name {
   font-weight: 600;
+}
+
+.diff-preview-pane:not([class*='role-']) .diff-preview-role {
+  color: var(--fg-muted);
+}
+
+/* ダイアログ内の比較の向き（比較元 → 比較先）。項目名を上段、値を下段に置く */
+.diff-direction {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.diff-direction[hidden] {
+  display: none;
+}
+
+.diff-direction-side {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.diff-direction-role {
+  color: var(--fg-muted);
+  font-size: 11px;
+}
+
+.diff-direction-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diff-direction-side.is-current .diff-direction-value {
+  font-weight: 600;
+}
+
+.diff-direction .diff-arrow {
+  margin: 0;
+  line-height: 1.4;
 }
 
 .diff-preview-role {
@@ -1963,4 +2064,33 @@ button.status-item:disabled {
 .batch-export-row span span {
   font-size: 12px;
   color: var(--fg-muted);
+}
+
+/* 狭い画面の差分比較: 比較元・比較先の対を 1 行に保ち、ダイアログでは上から下へ同じ向きで並べる */
+@media (max-width: 480px) {
+  /* 操作バーの行数を増やさないよう、狭い画面では項目の間隔を詰める */
+  .diff-bar {
+    column-gap: 8px;
+  }
+
+  .diff-names {
+    max-width: 100%;
+  }
+
+  /* 見出しの「差分比較」はバーの aria-label と比較元・比較先の表示で代わりになるため、狭い画面では省く */
+  .diff-label {
+    display: none;
+  }
+
+  .diff-direction {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .diff-direction .diff-arrow {
+    align-self: flex-start;
+    margin-left: 2px;
+    transform: rotate(90deg);
+  }
 }
