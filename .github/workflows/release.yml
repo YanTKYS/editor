@@ -37,7 +37,7 @@ jobs:
           exit 1
 
       # リリース用スクリプトは実行元（main）のものを使う。タグの確認のため全履歴・タグを取得する
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -59,7 +59,7 @@ jobs:
           echo "sha=${sha}" >>"$GITHUB_OUTPUT"
 
       - name: ビルド対象コミットの取得
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ steps.resolve.outputs.sha }}
           path: target
@@ -76,7 +76,7 @@ jobs:
       - name: リリースノートの取得（CHANGELOG.md）
         run: ./scripts/release/changelog-section.sh "$VERSION" target/CHANGELOG.md >release-notes.md
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -126,7 +126,7 @@ jobs:
       SHA: ${{ needs.build.outputs.sha }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: scripts/release
           persist-credentials: false
