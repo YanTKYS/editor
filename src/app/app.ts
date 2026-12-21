@@ -126,7 +126,7 @@ export class App {
   private buildLayout(root: HTMLElement): void {
     this.menuBar = new MenuBar(buildMenus(this));
     this.tabBar = new TabBar(this.store, {
-      activate: (id) => this.activateTab(id),
+      activate: (id, focus) => this.activateTab(id, focus),
       close: (id) => void this.closeTab(id),
       rename: (id) => void this.renameTab(id),
       create: () => this.newTab(),

@@ -375,6 +375,62 @@ select {
   color: var(--fg-muted);
 }
 
+/* タブ一覧ポップアップ（絞り込み検索欄付き） */
+.tab-list-popup {
+  width: min(400px, calc(100vw - 16px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tab-list-filter {
+  flex: none;
+  padding: 2px 2px 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.tab-list-filter-input {
+  width: 100%;
+}
+
+.tab-list-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.tab-list-item {
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: baseline;
+  white-space: normal;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.tab-list-item.is-highlighted {
+  background: var(--hover);
+}
+
+.tab-list-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tab-list-meta {
+  display: inline-block;
+  color: var(--fg-muted);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.tab-list-empty {
+  margin: 0;
+  padding: 10px 10px;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+
 /* ==========================================================================
    タブバー
    ========================================================================== */
