@@ -16,6 +16,7 @@
 
 ### 開発・CI
 
+- ZIP 一括書き出しに使う同梱ライブラリ fflate を 0.8.3 から 0.8.4 に更新（予防保守、#52）。公表されている不具合の指摘は ZIP の展開処理が対象で、展開を行わないこのエディタへの影響は確認されていない。書き出しの操作と仕様は変更なし
 - GitHub Actions の依存を更新（`actions/checkout` v5→v7、`actions/setup-node` v5→v7）。CI と Pages 配備のチェックアウトでは認証情報を保持しない設定（`persist-credentials: false`）にした。アプリの動作・Node.js 22 でのビルド・配布物は変更なし
 
 ### ドキュメント
