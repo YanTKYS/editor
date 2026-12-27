@@ -1,11 +1,13 @@
+import { buildTabListEntries } from '../core/tabFilter';
 import type { TabStore } from '../core/tabStore';
 import type { TabMeta } from '../core/types';
 import { h } from './dom';
 import { TAB_DRAG_TYPE } from './paneArea';
 import { PopupMenu, type MenuItem } from './popupMenu';
+import { TabListPopup } from './tabListPopup';
 
 export interface TabBarActions {
-  activate(id: string): void;
+  activate(id: string, focus?: boolean): void;
   close(id: string): void;
   rename(id: string): void;
   create(): void;
@@ -28,6 +30,9 @@ export class TabBar {
   private readonly listButton: HTMLButtonElement;
   private dragId: string | null = null;
   private renderQueued = false;
+  private tabListPopup: TabListPopup | null = null;
+  /** ▾ ボタン押下で一覧を閉じた直後の click で再度開かないようにする（未記録は -Infinity。0 だとページ表示直後の click も無視してしまう） */
+  private lastTabListClosedAt = -Infinity;
 
   constructor(
     private readonly store: TabStore,
@@ -49,8 +54,8 @@ export class TabBar {
       class: 'tab-action',
       text: '▾',
       type: 'button',
-      title: 'タブ一覧',
-      attrs: { 'aria-label': 'タブ一覧', 'aria-haspopup': 'menu' },
+      title: 'タブ一覧（名前で絞り込み）',
+      attrs: { 'aria-label': 'タブ一覧', 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
       on: { click: () => this.showTabList() },
     });
     this.el = h('div', { class: 'tabbar' }, [this.list, this.addButton, this.listButton]);
@@ -295,15 +300,34 @@ export class TabBar {
   }
 
   private showTabList(): void {
-    const items: MenuItem[] = this.store.all.map((t) => {
-      const pane = this.actions.paneOf(t.id);
-      const location = this.actions.paneCount() > 1 ? (pane >= 0 ? ` — ペイン ${pane + 1}` : ' — 未表示') : '';
-      return {
-        label: `${t.name}${location}${t.modifiedSinceFile ? '（ファイル未書き出し）' : ''}`,
-        checked: t.id === this.store.activeTabId,
-        action: () => this.actions.activate(t.id),
-      };
+    if (this.tabListPopup) {
+      this.tabListPopup.close('cancel', true);
+      return;
+    }
+    if (performance.now() - this.lastTabListClosedAt < 400) return;
+    const opener =
+      document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement
+        : this.listButton;
+    const entries = buildTabListEntries(this.store.all, this.store.activeTabId, (id) => this.actions.paneOf(id));
+    this.listButton.setAttribute('aria-expanded', 'true');
+    const popup = new TabListPopup(entries, {
+      paneCount: this.actions.paneCount(),
+      label: 'タブ一覧',
+      onSelect: (id) => this.actions.activate(id, true),
+      onClose: (reason, restoreFocus, pointerTarget) => {
+        this.listButton.setAttribute('aria-expanded', 'false');
+        if (this.tabListPopup === popup) this.tabListPopup = null;
+        if (reason === 'cancel' && pointerTarget instanceof Node && this.listButton.contains(pointerTarget)) {
+          this.lastTabListClosedAt = performance.now();
+        }
+        if (restoreFocus) {
+          if (opener.isConnected) opener.focus();
+          else this.listButton.focus();
+        }
+      },
     });
-    new PopupMenu(items, { label: 'タブ一覧' }).showAt(this.listButton);
+    this.tabListPopup = popup;
+    popup.showAt(this.listButton);
   }
 }

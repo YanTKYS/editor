@@ -23,11 +23,59 @@ export interface PopupOptions {
   focus?: 'first' | 'last' | 'none';
 }
 
-let current: PopupMenu | null = null;
+export interface CloseablePopup {
+  close(reason: 'select' | 'cancel' | 'navigate'): void;
+}
+
+let current: CloseablePopup | null = null;
+
+/** 開いているポップアップを閉じてから、自身を現在のポップアップとして登録する */
+export function claimPopup(popup: CloseablePopup): void {
+  current?.close('cancel');
+  current = popup;
+}
+
+/** 自身が現在のポップアップであれば登録を解除する */
+export function releasePopup(popup: CloseablePopup): void {
+  if (current === popup) current = null;
+}
 
 /** 現在開いているポップアップを閉じる */
 export function closePopup(): void {
   current?.close('cancel');
+}
+
+/** ポップアップ要素をアンカー要素（または座標）の近くに収まるよう配置する */
+export function positionPopup(
+  menu: HTMLElement,
+  anchor: HTMLElement | { x: number; y: number },
+  placement: 'below' | 'above' = 'below',
+): void {
+  menu.style.visibility = 'hidden';
+  menu.style.left = '0px';
+  menu.style.top = '0px';
+  const mw = menu.offsetWidth;
+  const mh = menu.offsetHeight;
+  const vw = document.documentElement.clientWidth;
+  const vh = document.documentElement.clientHeight;
+  let x: number;
+  let y: number;
+  if (anchor instanceof HTMLElement) {
+    const r = anchor.getBoundingClientRect();
+    x = r.left;
+    y = placement === 'below' ? r.bottom : r.top - mh;
+    if (placement === 'below' && y + mh > vh && r.top - mh >= 0) y = r.top - mh;
+    if (placement === 'above' && y < 0) y = r.bottom;
+  } else {
+    x = anchor.x;
+    y = anchor.y;
+    if (y + mh > vh) y = Math.max(0, y - mh);
+  }
+  x = Math.max(0, Math.min(x, vw - mw));
+  y = Math.max(0, Math.min(y, vh - mh));
+  menu.style.left = `${x}px`;
+  menu.style.top = `${y}px`;
+  menu.style.visibility = '';
 }
 
 /** ドロップダウン・コンテキストメニュー共通の部品 */
@@ -44,8 +92,7 @@ export class PopupMenu {
     items: MenuItem[],
     private readonly options: PopupOptions = {},
   ) {
-    current?.close('cancel');
-    current = this;
+    claimPopup(this);
     this.el = h('div', {
       class: 'popup-menu',
       attrs: { role: 'menu', 'aria-label': options.label, tabindex: '-1' },
@@ -97,34 +144,9 @@ export class PopupMenu {
 
   /** 要素の下（またはクライアント座標）に表示する */
   showAt(anchor: HTMLElement | { x: number; y: number }, placement: 'below' | 'above' = 'below'): this {
-    const menu = this.el;
-    menu.style.visibility = 'hidden';
-    menu.style.left = '0px';
-    menu.style.top = '0px';
-    const mw = menu.offsetWidth;
-    const mh = menu.offsetHeight;
-    const vw = document.documentElement.clientWidth;
-    const vh = document.documentElement.clientHeight;
-    let x: number;
-    let y: number;
-    if (anchor instanceof HTMLElement) {
-      const r = anchor.getBoundingClientRect();
-      x = r.left;
-      y = placement === 'below' ? r.bottom : r.top - mh;
-      if (placement === 'below' && y + mh > vh && r.top - mh >= 0) y = r.top - mh;
-      if (placement === 'above' && y < 0) y = r.bottom;
-    } else {
-      x = anchor.x;
-      y = anchor.y;
-      if (y + mh > vh) y = Math.max(0, y - mh);
-    }
-    x = Math.max(0, Math.min(x, vw - mw));
-    y = Math.max(0, Math.min(y, vh - mh));
-    menu.style.left = `${x}px`;
-    menu.style.top = `${y}px`;
-    menu.style.visibility = '';
+    positionPopup(this.el, anchor, placement);
     const focus = this.options.focus ?? 'first';
-    if (focus === 'none') menu.focus({ preventScroll: true });
+    if (focus === 'none') this.el.focus({ preventScroll: true });
     else this.focusIndex(focus === 'first' ? 0 : this.items.length - 1, focus === 'first' ? 1 : -1);
     return this;
   }
@@ -186,7 +208,7 @@ export class PopupMenu {
   close(reason: 'select' | 'cancel' | 'navigate', direction?: -1 | 1): void {
     if (this.closed) return;
     this.closed = true;
-    if (current === this) current = null;
+    releasePopup(this);
     document.removeEventListener('pointerdown', this.onDocPointer, true);
     window.removeEventListener('blur', this.onWindowBlur);
     this.el.remove();
