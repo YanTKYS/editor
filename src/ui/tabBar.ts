@@ -31,8 +31,8 @@ export class TabBar {
   private dragId: string | null = null;
   private renderQueued = false;
   private tabListPopup: TabListPopup | null = null;
-  /** ▾ ボタン押下で一覧を閉じた直後の click で再度開かないようにする */
-  private lastTabListClosedAt = 0;
+  /** ▾ ボタン押下で一覧を閉じた直後の click で再度開かないようにする（未記録は -Infinity。0 だとページ表示直後の click も無視してしまう） */
+  private lastTabListClosedAt = -Infinity;
 
   constructor(
     private readonly store: TabStore,
