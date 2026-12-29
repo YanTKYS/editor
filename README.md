@@ -31,7 +31,8 @@ ZIP 一括書き出しと「書き出してから閉じる」は、保存でき�
 | [デザイン方針](DESIGN.md) | 画面を変更するときの優先順位、Fluent 2 の部分採用と編集領域との境界、CSS トークンの使い分け、確認手順 |
 | [配備・リリース](docs/deployment.md) | 配布 ZIP の起動、IIS・Pages への配備、Release 手順と成果物 |
 | [変更履歴](CHANGELOG.md) | 各版の機能・修正と未リリースの変更 |
-| [UI/UX 改善案と対応状況](docs/feature-ideas.md) | 提案の状態と次回の検討順序 |
+
+採否待ちの提案・未完了の作業・実機での確認事項は [Issues](https://github.com/YanTKYS/editor/issues) で管理します。以前の「UI/UX 改善案と対応状況」（`docs/feature-ideas.md`、UX-01〜15）は廃止しました。未採用案（UX-04・08・12）を含む全文は [廃止前の最終版](https://github.com/YanTKYS/editor/blob/9f7c914c0da94036858f606aa2ec8636178175fb/docs/feature-ideas.md) で参照できます。
 
 ## ライセンス
 

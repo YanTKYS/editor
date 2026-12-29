@@ -4,7 +4,7 @@
 
 ## 開発と検証
 
-Node.js 20.19 以上（22 推奨）が必要です。
+Node.js 20.19 以上が必要です。CI と同じ 22 を推奨します（単体テストに使う Vitest 5 は、Node.js 20 を公式の対応範囲に含めていません）。
 
 ```bash
 npm ci              # 依存パッケージのインストール
@@ -12,6 +12,7 @@ npm run dev         # 開発サーバー（http://localhost:5173/）
 npm run typecheck   # 型チェック
 npm test            # 単体テスト（Vitest + jsdom）
 npm run build       # 型チェック + 本番ビルド（dist/ に出力）
+npm run check       # 型チェック + 単体テスト + 本番ビルド（変更後の基本の確認）
 npm run preview     # ビルド結果の確認
 npm run test:release # リリース用スクリプトのテスト
 npm run test:e2e    # E2E テスト（Playwright。事前に npm run build が必要）
@@ -26,15 +27,18 @@ E2E テストはビルド結果を `/editor/` 配下で配信し、GitHub Pages 
 
 ```
 src/
-  core/      タブモデル・画面分割モデル・差分計算・検索・改行コード・文字コード・バックアップ・Markdown 変換（DOM 非依存）
+  core/      タブモデル・タブ一覧の絞り込み・画面分割モデル・差分計算・検索・改行コード・文字コード・バックアップ・Markdown 変換（DOM 非依存）
   editor/    CodeMirror の構成、タブごとの EditorState 管理、言語の遅延読み込み、テーマ
   storage/   保存処理（StorageBackend インターフェース、localStorage 実装、自動保存制御、スキーマ）
-  files/     ファイルの読み込み・書き出し
+  files/     ファイルの読み込み・書き出し、ZIP 一括書き出し、差分結果のテキスト化
   ui/        メニュー・タブバー・編集ペイン・ステータスバー・検索パネル・ダイアログ等の UI 部品
   app/       各部品をつなぐアプリ本体、コマンド、メニュー定義、ショートカット
 tests/
   unit/      単体テスト
   e2e/       E2E テスト
+  release/   リリース用スクリプトのテスト
+public/      配布物へそのまま入るファイル（favicon、LICENSE.txt、THIRD-PARTY-NOTICES.txt）
+scripts/     リリース用スクリプト、配布 ZIP の確認用サーバー（配布物には含めない）
 ```
 
 保存処理は `StorageBackend` インターフェース（[src/storage/backend.ts](../src/storage/backend.ts)）で抽象化しており、IndexedDB 等の実装へ差し替えられます。
