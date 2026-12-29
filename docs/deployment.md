@@ -4,7 +4,7 @@
 
 ## ビルドと配備先
 
-GitHub Actions ではアプリのテスト・ビルドに Node.js 22 を使用します。CI・Release のアーティファクト転送と Pages のアクションは Node.js 24 対応版を使用します。アクション自身の実行ランタイムと、`actions/setup-node` で選択するアプリの Node.js バージョンは別の設定です。
+GitHub Actions ではアプリのテスト・ビルドに Node.js 22 を使用します。使用するアクションとその版は [ワークフロー定義](../.github/workflows/) を正本とします。アクション自身の実行ランタイムと、`actions/setup-node` で選択するアプリの Node.js バージョンは別の設定です。
 
 `npm run build` で `dist/` に静的ファイル一式が出力されます。アセットは相対パスで参照するため、任意のサブパスに配置できます。
 
@@ -40,7 +40,7 @@ Windows では、リポジトリの [scripts/serve-editor.ps1](../scripts/serve-
 
 ## リリースの準備と公開
 
-収録内容は [変更履歴](../CHANGELOG.md)、対応状況は [提案一覧](feature-ideas.md) で管理します。過去の [v0.5.0 公開記録](release-v0.5.0.md) は同版の公開確認に使用してください。
+収録内容は [変更履歴](../CHANGELOG.md)、未完了の作業は [Issues](https://github.com/YanTKYS/editor/issues) で管理します。過去の [v0.5.0 公開記録](release-v0.5.0.md) は同版の公開確認に使用してください。
 
 1. 次版のバージョンを package.json と package-lock.json のトップレベル・packages[""].version に揃え、CHANGELOG.md に同版の節を用意します。
 2. Node.js 22 で [開発者ガイドの検証](development.md#開発と検証) と、次のローカル配布確認を実行します。`vX.Y.Z` は公開する版に置き換えてください。
@@ -55,7 +55,7 @@ Windows では、リポジトリの [scripts/serve-editor.ps1](../scripts/serve-
 
 3. 全 E2E を含む PR の CI 成功を確認し、main にマージします。上記のとおり main へのマージは Pages 自動配備も起動します。
 4. **Actions → Release → Run workflow** でブランチ `main` と入力 `version`（例: `v0.5.0`）を指定します。実行者にはワークフローの手動実行権限が必要です。
-5. build・publish の成功後、タグ、公開された Release、`editor-vX.Y.Z.zip` とリリースノートを確認します。ZIP を静的サーバーで起動して版表示と主要操作を確認し、ドキュメントの公開状況を更新します。
+5. build・publish の成功後、タグ、公開された Release、`editor-vX.Y.Z.zip` とリリースノートを確認します。ZIP を静的サーバーで起動して版表示と主要操作を確認し、[README](../README.md) の「最新の公開版」を更新します。
 
 Release の build は型チェック・単体・本番ビルドと ZIP の静的配信を検証します。Release 自身には E2E 実行がないため、PR の CI 成功も確認してください。実装は [release.yml](../.github/workflows/release.yml) と [scripts/release/](../scripts/release/) です。標準の GITHUB_TOKEN を使い、build は contents: read、publish は contents: write で動作します。
 
